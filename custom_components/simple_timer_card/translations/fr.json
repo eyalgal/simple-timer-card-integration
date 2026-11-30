@@ -67,6 +67,9 @@
     },
     "duration_too_long": {
       "message": "Un minuteur peut durer au plus {days} jours."
+    },
+    "invalid_action": {
+      "message": "{action} ne peut pas s’exécuter ainsi : {error}"
     }
   },
   "selector": {

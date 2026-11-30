@@ -67,6 +67,9 @@
     },
     "duration_too_long": {
       "message": "Un temporizador puede durar como máximo {days} días."
+    },
+    "invalid_action": {
+      "message": "{action} no puede ejecutarse así: {error}"
     }
   },
   "selector": {

@@ -67,6 +67,9 @@
     },
     "duration_too_long": {
       "message": "Un timer può durare al massimo {days} giorni."
+    },
+    "invalid_action": {
+      "message": "{action} non può essere eseguita così: {error}"
     }
   },
   "selector": {

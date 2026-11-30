@@ -67,6 +67,9 @@
     },
     "duration_too_long": {
       "message": "Minutnik może działać najwyżej {days} dni."
+    },
+    "invalid_action": {
+      "message": "Nie można uruchomić {action} w tej postaci: {error}"
     }
   },
   "selector": {

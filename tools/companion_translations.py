@@ -29,6 +29,7 @@ T = {
         "too_many": "You can have at most {max} running timers.",
         "metadata": "The timer's extra data is too large.",
         "too_long": "A timer can run for at most {days} days.",
+        "invalid_action": "{action} cannot run as set up: {error}",
         "statuses": {"active": "Running", "paused": "Paused", "finished": "Finished", "cancelled": "Cancelled"},
         "fields": {
             "timer_id": ("Timer ID", "The ID of the timer."),
@@ -79,6 +80,7 @@ T = {
         "too_many": "Es können höchstens {max} Timer gleichzeitig laufen.",
         "metadata": "Die Zusatzdaten des Timers sind zu groß.",
         "too_long": "Ein Timer kann höchstens {days} Tage laufen.",
+        "invalid_action": "{action} kann so nicht ausgeführt werden: {error}",
         "statuses": {"active": "Läuft", "paused": "Pausiert", "finished": "Beendet", "cancelled": "Abgebrochen"},
         "fields": {
             "timer_id": ("Timer-ID", "Die ID des Timers."),
@@ -129,6 +131,7 @@ T = {
         "too_many": "Puedes tener como máximo {max} temporizadores en marcha.",
         "metadata": "Los datos adicionales del temporizador son demasiado grandes.",
         "too_long": "Un temporizador puede durar como máximo {days} días.",
+        "invalid_action": "{action} no puede ejecutarse así: {error}",
         "statuses": {"active": "En marcha", "paused": "En pausa", "finished": "Terminado", "cancelled": "Cancelado"},
         "fields": {
             "timer_id": ("ID del temporizador", "El ID del temporizador."),
@@ -179,6 +182,7 @@ T = {
         "too_many": "Du kan højst have {max} kørende timere.",
         "metadata": "Timerens ekstra data er for store.",
         "too_long": "En timer kan højst køre i {days} dage.",
+        "invalid_action": "{action} kan ikke køre sådan: {error}",
         "statuses": {"active": "Kører", "paused": "På pause", "finished": "Færdig", "cancelled": "Annulleret"},
         "fields": {
             "timer_id": ("Timer-ID", "Timerens ID."),
@@ -229,6 +233,7 @@ T = {
         "too_many": "Puoi avere al massimo {max} timer in funzione.",
         "metadata": "I dati aggiuntivi del timer sono troppo grandi.",
         "too_long": "Un timer può durare al massimo {days} giorni.",
+        "invalid_action": "{action} non può essere eseguita così: {error}",
         "statuses": {"active": "In corso", "paused": "In pausa", "finished": "Terminato", "cancelled": "Annullato"},
         "fields": {
             "timer_id": ("ID timer", "L'ID del timer."),
@@ -279,6 +284,7 @@ T = {
         "too_many": "Vous pouvez avoir au plus {max} minuteurs en cours.",
         "metadata": "Les données supplémentaires du minuteur sont trop volumineuses.",
         "too_long": "Un minuteur peut durer au plus {days} jours.",
+        "invalid_action": "{action} ne peut pas s’exécuter ainsi : {error}",
         "statuses": {"active": "En cours", "paused": "En pause", "finished": "Terminé", "cancelled": "Annulé"},
         "fields": {
             "timer_id": ("ID du minuteur", "L'ID du minuteur."),
@@ -329,6 +335,7 @@ T = {
         "too_many": "אפשר להפעיל לכל היותר {max} טיימרים בו-זמנית.",
         "metadata": "הנתונים הנוספים של הטיימר גדולים מדי.",
         "too_long": "טיימר יכול לפעול לכל היותר {days} ימים.",
+        "invalid_action": "לא ניתן להפעיל את {action} בהגדרה הזו: {error}",
         "statuses": {"active": "פועל", "paused": "מושהה", "finished": "הסתיים", "cancelled": "בוטל"},
         "fields": {
             "timer_id": ("מזהה טיימר", "המזהה של הטיימר."),
@@ -379,6 +386,7 @@ T = {
         "too_many": "Możesz mieć najwyżej {max} działających minutników.",
         "metadata": "Dodatkowe dane minutnika są zbyt duże.",
         "too_long": "Minutnik może działać najwyżej {days} dni.",
+        "invalid_action": "Nie można uruchomić {action} w tej postaci: {error}",
         "statuses": {"active": "Działa", "paused": "Wstrzymany", "finished": "Zakończony", "cancelled": "Anulowany"},
         "fields": {
             "timer_id": ("ID minutnika", "ID minutnika."),
@@ -429,6 +437,7 @@ T = {
         "too_many": "Je kunt hoogstens {max} lopende timers hebben.",
         "metadata": "De extra gegevens van de timer zijn te groot.",
         "too_long": "Een timer kan hoogstens {days} dagen lopen.",
+        "invalid_action": "{action} kan zo niet worden uitgevoerd: {error}",
         "statuses": {"active": "Loopt", "paused": "Gepauzeerd", "finished": "Afgelopen", "cancelled": "Geannuleerd"},
         "fields": {
             "timer_id": ("Timer-ID", "Het ID van de timer."),
@@ -479,6 +488,7 @@ T = {
         "too_many": "Du kan ha högst {max} timrar igång.",
         "metadata": "Timerns extra data är för stor.",
         "too_long": "En timer kan som längst gå i {days} dagar.",
+        "invalid_action": "{action} kan inte köras så här: {error}",
         "statuses": {"active": "Pågår", "paused": "Pausad", "finished": "Klar", "cancelled": "Avbruten"},
         "fields": {
             "timer_id": ("Timer-ID", "Timerns ID."),
@@ -563,6 +573,7 @@ def build(lang: dict) -> dict:
             "too_many_timers": {"message": lang["too_many"]},
             "metadata_too_large": {"message": lang["metadata"]},
             "duration_too_long": {"message": lang["too_long"]},
+            "invalid_action": {"message": lang["invalid_action"]},
         },
         "selector": {"status": {"options": lang["statuses"]}},
         "services": services,

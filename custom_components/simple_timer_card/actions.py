@@ -6,10 +6,14 @@ import dataclasses
 import logging
 from typing import Any
 
+import voluptuous as vol
+
 from homeassistant.core import Context, HomeAssistant
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv, intent
 from homeassistant.helpers.script import Script, async_validate_actions_config
+from homeassistant.helpers.service import async_prepare_call_from_config
+from homeassistant.helpers.template import Template
 
 from .const import DOMAIN
 from .timers import TimerItem
@@ -131,8 +135,47 @@ async def async_build_action(
                 translation_domain=DOMAIN,
                 translation_key="actions_not_allowed",
             )
-        return {"type": "actions", "actions": validated}
+        _check_action_calls(hass, validated)
+        # Stored as given, which is plain JSON; validated config holds
+        # templates and durations that cannot be saved. It is validated
+        # again when it runs.
+        return {"type": "actions", "actions": actions}
     return None
+
+
+def _has_template(value: Any) -> bool:
+    if isinstance(value, Template):
+        return not value.is_static
+    if isinstance(value, dict):
+        return any(_has_template(v) for v in value.values())
+    if isinstance(value, list):
+        return any(_has_template(v) for v in value)
+    return False
+
+
+def _check_action_calls(hass: HomeAssistant, steps: list[Any]) -> None:
+    """Refuse action calls that cannot run, so the timer fails now, not when it ends.
+
+    Steps with templates are left to run time, when their values are known.
+    """
+    for step in steps:
+        if not isinstance(step, dict) or "action" not in step or _has_template(step):
+            continue
+        name = str(step["action"])
+        try:
+            params = async_prepare_call_from_config(hass, step)
+            service = hass.services.async_services_for_domain(params["domain"]).get(params["service"])
+            if service is None:
+                raise vol.Invalid("this action does not exist")
+            if service.schema is not None:
+                service.schema({**params["service_data"], **params["target"]})
+        except (vol.Invalid, HomeAssistantError) as err:
+            raise ServiceValidationError(
+                f"{name} cannot run as set up: {err}",
+                translation_domain=DOMAIN,
+                translation_key="invalid_action",
+                translation_placeholders={"action": name, "error": str(err)},
+            ) from err
 
 
 async def _async_run_as(hass: HomeAssistant, owner_id: str | None, finished_by: str | None) -> str | None:
@@ -188,7 +231,8 @@ async def async_run_action(hass: HomeAssistant, timer: TimerItem, finished_by: s
             return f"error: {speech or response.error_code}"
         return "ok"
     if action.get("type") == "actions":
-        script = Script(hass, action["actions"], f"Timer {timer.name or timer.timer_id}", DOMAIN)
+        sequence = await async_validate_actions_config(hass, cv.SCRIPT_SCHEMA(action["actions"]))
+        script = Script(hass, sequence, f"Timer {timer.name or timer.timer_id}", DOMAIN)
         await script.async_run(context=context)
         return "ok"
     return "error: unknown action"

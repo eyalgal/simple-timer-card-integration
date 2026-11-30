@@ -67,6 +67,9 @@
     },
     "duration_too_long": {
       "message": "En timer kan som längst gå i {days} dagar."
+    },
+    "invalid_action": {
+      "message": "{action} kan inte köras så här: {error}"
     }
   },
   "selector": {

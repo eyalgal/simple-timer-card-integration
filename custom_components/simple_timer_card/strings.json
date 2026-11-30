@@ -67,6 +67,9 @@
     },
     "duration_too_long": {
       "message": "A timer can run for at most {days} days."
+    },
+    "invalid_action": {
+      "message": "{action} cannot run as set up: {error}"
     }
   },
   "selector": {

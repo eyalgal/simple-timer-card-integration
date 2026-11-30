@@ -120,12 +120,17 @@ async def test_service_data_stays_on_the_server(hass: HomeAssistant, entry) -> N
     timer_id = await create(hass, duration={"minutes": 1}, actions=CALL)
     public = timers(hass, entry)[timer_id].as_dict(dt_util.utcnow())["action"]["actions"][0]
     assert public["action"] == "test.record"
-    assert public["target"] == {"entity_id": ["light.kitchen"]}
+    assert public["target"] == {"entity_id": "light.kitchen"}, "stored as given"
     assert "data" not in public
     announce = [{"action": "simple_timer_card.announce", "data": {"entity_id": "media_player.garage", "message": "hi"}}]
     timer_id = await create(hass, duration={"minutes": 1}, actions=announce)
     public = timers(hass, entry)[timer_id].as_dict(dt_util.utcnow())["action"]["actions"][0]
     assert public["data"] == {"entity_id": "media_player.garage"}
+    async_mock_service(hass, "climate", "set_temperature")
+    settings = {"hvac_mode": "cool", "temperature": 72, "message": "x" * 10, "fan_mode": "y" * 100, "preset_mode": "{{ 1 }}"}
+    timer_id = await create(hass, duration={"minutes": 1}, actions=[{"action": "climate.set_temperature", "data": settings}])
+    public = timers(hass, entry)[timer_id].as_dict(dt_util.utcnow())["action"]["actions"][0]
+    assert public["data"] == {"hvac_mode": "cool", "temperature": 72}, "short settings show, free text stays on the server"
 
 
 async def test_limits(hass: HomeAssistant, entry) -> None:

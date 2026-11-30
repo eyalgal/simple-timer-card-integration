@@ -67,6 +67,9 @@
     },
     "duration_too_long": {
       "message": "טיימר יכול לפעול לכל היותר {days} ימים."
+    },
+    "invalid_action": {
+      "message": "לא ניתן להפעיל את {action} בהגדרה הזו: {error}"
     }
   },
   "selector": {

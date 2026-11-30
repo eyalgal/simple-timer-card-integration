@@ -67,6 +67,9 @@
     },
     "duration_too_long": {
       "message": "Een timer kan hoogstens {days} dagen lopen."
+    },
+    "invalid_action": {
+      "message": "{action} kan zo niet worden uitgevoerd: {error}"
     }
   },
   "selector": {

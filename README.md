@@ -10,9 +10,10 @@ cannot do by itself:
 
 * **Timers that live in Home Assistant.** They keep running with every
   dashboard closed, show the same on every device, and survive restarts.
-* **Something happens when a timer ends.** Control any device, say a command
-  such as "turn off the air purifier", or announce on any speaker. Home
-  Assistant runs it as the user who started the timer.
+* **Something happens when a timer ends.** Control any device, with a value
+  when it needs one ("set the AC to Cool at 72 °F"), say a command such as
+  "turn off the air purifier", or announce on any speaker. Home Assistant runs
+  it as the user who started the timer.
 * **Delayed voice commands as timers.** "Turn off the lights in 10 minutes"
   normally runs hidden inside Home Assistant. With the option on, it shows on
   the card, where you can pause, extend or cancel it. It works in every
@@ -85,6 +86,13 @@ satellites, `notify.alexa_media` on Alexa Media Player speakers, and
 `tts.speak` on other media players with the voice of your preferred Assist
 pipeline. If that voice is not available, it uses another installed engine,
 such as Piper, and skips Home Assistant Cloud without an active subscription.
+
+`create_timer` checks each action call against what the action needs, so a
+mistake such as a missing mode is reported when the timer starts, not when it
+ends. Actions with templates are checked when they run. Dashboards see an
+action and its short settings (`hvac_mode: cool`, `temperature: 72`), so the
+card can show *Cool to 72 °F*; messages, codes and other text stay in Home
+Assistant.
 
 `cancel_timer` stops a timer without running its action; `finish_timer` runs
 it now. Commands need the target entity to be exposed to Assist, as with any

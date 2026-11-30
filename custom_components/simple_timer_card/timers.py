@@ -38,6 +38,22 @@ def _iso(value: datetime | None) -> str | None:
 
 _PUBLIC_STEP_KEYS = ("action", "service", "target", "entity_id", "alias")
 _PUBLIC_DATA_KEYS = ("entity_id", "media_player_entity_id")
+# Device settings a dashboard may show ("Cool to 72°"). Only plain numbers,
+# yes/no and short words pass, so free text such as a message or a code stays
+# on the server.
+_PUBLIC_SETTING_KEYS = (
+    "hvac_mode", "temperature", "target_temp_low", "target_temp_high", "humidity",
+    "preset_mode", "fan_mode", "swing_mode", "swing_horizontal_mode",
+    "percentage", "direction", "oscillating", "position", "tilt_position",
+    "brightness_pct", "volume_level", "is_volume_muted", "shuffle", "repeat",
+    "source", "sound_mode", "option", "mode", "operation_mode", "away_mode", "fan_speed",
+)
+
+
+def _public_setting(value: Any) -> bool:
+    if isinstance(value, (bool, int, float)):
+        return True
+    return isinstance(value, str) and 0 < len(value) <= 64 and "{" not in value
 
 
 def _public_action(action: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -50,7 +66,10 @@ def _public_action(action: dict[str, Any] | None) -> dict[str, Any] | None:
             continue
         public = {key: step[key] for key in _PUBLIC_STEP_KEYS if key in step}
         data = step.get("data")
-        if isinstance(data, dict) and (kept := {key: data[key] for key in _PUBLIC_DATA_KEYS if key in data}):
+        if isinstance(data, dict) and (
+            kept := {key: data[key] for key in _PUBLIC_DATA_KEYS if key in data}
+            | {key: data[key] for key in _PUBLIC_SETTING_KEYS if key in data and _public_setting(data[key])}
+        ):
             public["data"] = kept
         steps.append(public)
     return {**action, "actions": steps}

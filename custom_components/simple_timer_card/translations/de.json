@@ -67,6 +67,9 @@
     },
     "duration_too_long": {
       "message": "Ein Timer kann höchstens {days} Tage laufen."
+    },
+    "invalid_action": {
+      "message": "{action} kann so nicht ausgeführt werden: {error}"
     }
   },
   "selector": {

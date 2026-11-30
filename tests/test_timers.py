@@ -3,6 +3,7 @@
 from datetime import timedelta
 
 import pytest
+import voluptuous as vol
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_capture_events,
@@ -12,6 +13,7 @@ from pytest_homeassistant_custom_component.common import (
 
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
 from custom_components.simple_timer_card.const import CONF_CAPTURE_VOICE, CONF_LATE_MINUTES, DOMAIN, EVENT_TIMER
@@ -141,3 +143,20 @@ async def test_timers_survive_a_restart_and_late_actions_run_within_the_window(
     assert restored["late"].status == "finished"
     assert restored["too_late"].action_result.startswith("skipped")
     assert len(calls) == 1, "only the timer that ended within the late window runs its action"
+
+
+async def test_actions_that_cannot_run_are_refused_when_the_timer_is_created(hass: HomeAssistant, entry) -> None:
+    async def handler(call):
+        return None
+
+    hass.services.async_register(
+        "climate", "set_hvac_mode", handler, schema=cv.make_entity_service_schema({vol.Required("hvac_mode"): str})
+    )
+    target = {"target": {"entity_id": "climate.upstairs"}}
+    with pytest.raises(ServiceValidationError, match="climate.set_hvac_mode"):
+        await create(hass, duration={"minutes": 1}, actions=[{"action": "climate.set_hvac_mode", **target}])
+    with pytest.raises(ServiceValidationError, match="does not exist"):
+        await create(hass, duration={"minutes": 1}, actions=[{"action": "climate.make_coffee", **target}])
+    await create(hass, duration={"minutes": 1}, actions=[{"action": "climate.set_hvac_mode", **target, "data": {"hvac_mode": "cool"}}])
+    templated = {"hvac_mode": "{{ states('input_select.mode') }}"}
+    await create(hass, duration={"minutes": 1}, actions=[{"action": "climate.set_hvac_mode", **target, "data": templated}])

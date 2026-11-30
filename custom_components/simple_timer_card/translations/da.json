@@ -67,6 +67,9 @@
     },
     "duration_too_long": {
       "message": "En timer kan højst køre i {days} dage."
+    },
+    "invalid_action": {
+      "message": "{action} kan ikke køre sådan: {error}"
     }
   },
   "selector": {
