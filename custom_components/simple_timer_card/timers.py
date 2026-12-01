@@ -271,6 +271,12 @@ class TimerList:
         return sum(t.status == TimerStatus.PAUSED for t in self.timers.values())
 
     @property
+    def finished_timers(self) -> list[TimerItem]:
+        """Timers that ended and were not dismissed (removed) yet, newest first."""
+        done = [t for t in self.timers.values() if t.status == TimerStatus.FINISHED]
+        return sorted(done, key=lambda t: t.ended_at or t.created_at, reverse=True)
+
+    @property
     def next_finish(self) -> datetime | None:
         """When the next running timer finishes."""
         times = [t.finishes_at for t in self.timers.values() if t.status == TimerStatus.ACTIVE and t.finishes_at]

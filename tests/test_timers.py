@@ -160,3 +160,19 @@ async def test_actions_that_cannot_run_are_refused_when_the_timer_is_created(has
     await create(hass, duration={"minutes": 1}, actions=[{"action": "climate.set_hvac_mode", **target, "data": {"hvac_mode": "cool"}}])
     templated = {"hvac_mode": "{{ states('input_select.mode') }}"}
     await create(hass, duration={"minutes": 1}, actions=[{"action": "climate.set_hvac_mode", **target, "data": templated}])
+
+
+async def test_the_sensor_shows_finished_timers_until_they_are_dismissed(hass: HomeAssistant, entry) -> None:
+    tea = await create(hass, duration={"seconds": 5}, name="Tea")
+    await create(hass, duration={"minutes": 10}, name="Pasta")
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=6))
+    await hass.async_block_till_done()
+    state = hass.states.get(LIST)
+    assert state.state == "1"
+    assert state.attributes["finished"] == 1
+    assert [(t["timer_id"], t["name"]) for t in state.attributes["finished_timers"]] == [(tea, "Tea")]
+
+    await hass.services.async_call(DOMAIN, "remove_timer", {"entity_id": LIST, "timer_id": tea}, blocking=True)
+    state = hass.states.get(LIST)
+    assert state.attributes["finished"] == 0
+    assert state.attributes["finished_timers"] == []

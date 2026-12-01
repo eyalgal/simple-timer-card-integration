@@ -149,7 +149,7 @@ class TimerListSensor(SensorEntity):
     _attr_icon = "mdi:timer-outline"
     _attr_should_poll = False
     _attr_supported_features = int(ALL_FEATURES)
-    _unrecorded_attributes = frozenset({"simple_timer_card_api", "next_finishes_at", "paused"})
+    _unrecorded_attributes = frozenset({"simple_timer_card_api", "next_finishes_at", "paused", "finished", "finished_timers"})
 
     def __init__(self, entry: ConfigEntry, timer_list: TimerList) -> None:
         """Initialize the entity."""
@@ -184,5 +184,11 @@ class TimerListSensor(SensorEntity):
             "simple_timer_card_api": API_VERSION,
             "next_finishes_at": next_finish.isoformat() if next_finish else None,
             "paused": self.timer_list.paused_count,
+            # Ended but not dismissed yet: still ringing on the card.
+            "finished": len(finished := self.timer_list.finished_timers),
+            "finished_timers": [
+                {"timer_id": t.timer_id, "name": t.name, "ended_at": t.ended_at.isoformat() if t.ended_at else None}
+                for t in finished
+            ],
         }
 

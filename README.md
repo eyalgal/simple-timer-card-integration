@@ -40,8 +40,11 @@ Home Assistant `config/custom_components` folder, restart Home Assistant, then
 add **Simple Timer Card** under **Settings > Devices & services**.
 
 The integration creates one entity, `sensor.simple_timer_card_timers`, whose
-state is the number of running timers. It needs Home Assistant 2025.6 or later;
-the integration icon shows from Home Assistant 2026.3.
+state is the number of running timers. Its attributes are `paused` (the number of paused timers), `next_finishes_at`,
+and `finished` with `finished_timers`: timers that ended and are still waiting
+for **Dismiss** or **Snooze** on the card, each with its `timer_id`, `name` and
+`ended_at`. It needs Home Assistant
+2025.6 or later; the integration icon shows from Home Assistant 2026.3.
 
 ## Options
 
@@ -120,6 +123,13 @@ actions:
     data:
       message: Laundry is done
 ```
+
+When a timer ends it stays `finished` until someone dismisses it on the card,
+which fires `removed`; **Snooze** fires `restarted`. To keep reminding until
+then, for example by flashing a light while
+`{{ state_attr('sensor.simple_timer_card_timers', 'finished') | int > 0 }}`,
+set the card's `expire_action: dismiss`. By default the card dismisses a
+finished timer on its own after `expire_keep_for` (2 minutes).
 
 ## Translations
 
