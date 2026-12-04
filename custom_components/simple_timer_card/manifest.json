@@ -2,6 +2,7 @@
   "domain": "simple_timer_card",
   "name": "Simple Timer Card",
   "after_dependencies": ["assist_pipeline", "cloud", "tts"],
+  "categories": ["helpers", "ai_voice.voice_assistants", "productivity_information"],
   "codeowners": ["@eyalgal"],
   "config_flow": true,
   "dependencies": ["conversation", "intent", "websocket_api"],
@@ -10,5 +11,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/eyalgal/simple-timer-card-integration/issues",
   "single_config_entry": true,
-  "version": "1.1.0"
+  "version": "1.1.1"
 }
