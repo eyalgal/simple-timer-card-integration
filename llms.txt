@@ -1,0 +1,76 @@
+# Simple Timer Card Integration
+
+> A Home Assistant custom integration (domain `simple_timer_card`) that stores timers in Home Assistant for the Simple Timer Card dashboard card. Timers keep running with every dashboard closed, show the same on every device, survive restarts, and can run an action when they end: a device action, an Assist command, or an announcement on a speaker. It can also show delayed voice commands ("turn off the lights in 10 minutes") as timers. Installed through Marketplace (fka HACS); needs Home Assistant 2025.6 or later.
+
+This file is for AI assistants that write automations or card YAML that use the integration. Use only the actions, fields and events listed here.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/eyalgal/simple-timer-card-integration/main/README.md): install, options, actions, events
+- [services.yaml](https://raw.githubusercontent.com/eyalgal/simple-timer-card-integration/main/custom_components/simple_timer_card/services.yaml): action fields
+- [Card: companion integration section](https://github.com/eyalgal/simple-timer-card/blob/main/CONFIGURATION.md#-companion-integration): quick actions, pinned timers and card options
+- [Card llms.txt](https://raw.githubusercontent.com/eyalgal/simple-timer-card/main/llms.txt): card YAML reference
+
+## Entity
+
+One entity, `sensor.simple_timer_card_timers`:
+- state: the number of running timers;
+- attributes: `paused`, `next_finishes_at`, `finished` (timers waiting for Dismiss on the card) and `finished_timers` (their `timer_id`, `name`, `ended_at`).
+
+Every action below targets it (`target: entity_id: sensor.simple_timer_card_timers`).
+
+## Actions
+
+- `simple_timer_card.create_timer`:
+  - `duration` (required, such as `"00:10:00"`);
+  - optionally `name`, `icon`, `color`, `metadata`;
+  - for what happens when it ends, `command` (an Assist sentence, with `language`) or `actions` (a Home Assistant action list).
+- `simple_timer_card.pause_timer`, `unpause_timer`, `cancel_timer`, `finish_timer`, `remove_timer`: `timer_id`.
+- `simple_timer_card.add_time`, `subtract_time`: `timer_id`, `duration`.
+- `simple_timer_card.restart_timer`: `timer_id`, optional `duration`.
+- `simple_timer_card.get_timers`: optional `status`; returns the timers (use `response_variable`).
+- `simple_timer_card.announce`: `entity_id` (a speaker), `message`. It picks the method: `assist_satellite.announce` on voice satellites, `notify.alexa_media` on Alexa Media Player speakers, `tts.speak` on other media players.
+
+`cancel_timer` stops a timer without running its action; `finish_timer` runs it now.
+
+```yaml
+action: simple_timer_card.create_timer
+target:
+  entity_id: sensor.simple_timer_card_timers
+data:
+  duration: "00:30:00"
+  name: Purifier
+  icon: mdi:air-purifier
+  actions:
+    - action: fan.turn_off
+      target:
+        entity_id: fan.air_purifier
+```
+
+## Events
+
+Every change fires `simple_timer_card_timer` with `event` (`created`, `paused`, `unpaused`, `time_changed`, `finished`, `cancelled`, `removed`, `restarted`, `action_ran`), `entity_id` and `timer`.
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: simple_timer_card_timer
+    event_data:
+      event: finished
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.timer.name == 'Laundry' }}"
+actions:
+  - action: notify.notify
+    data:
+      message: Laundry is done
+```
+
+## Common mistakes
+
+- The card is a separate install (`custom:simple-timer-card`). To use the integration from a card, set `storage: integration` on the card.
+- Actions run as the user who created the timer, so Home Assistant permissions apply. A timer created by an automation has no user, so its actions run without one, like an automation's own actions.
+- Actions are checked when the timer is created (a missing required field fails then), except actions with templates, which are checked when they run.
+- `command` needs the target entity to be exposed to Assist.
+- A finished timer stays `finished` until it is removed (Dismiss on the card fires `removed`). The card removes it on its own after `expire_keep_for` unless the card has `expire_action: dismiss`.
+- This is not the "Simple Timer" integration by ArikShemesh.

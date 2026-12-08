@@ -71,6 +71,9 @@ for quick actions, pinned timers and every option.
 Coming from MQTT storage? Follow the
 [migration guide](https://github.com/eyalgal/simple-timer-card/blob/main/CONFIGURATION.md#-moving-from-mqtt-to-the-integration).
 
+Using an AI assistant to write automations? Point it at
+[`llms.txt`](https://raw.githubusercontent.com/eyalgal/simple-timer-card-integration/main/llms.txt).
+
 ## Actions
 
 The timers entity offers these actions:
