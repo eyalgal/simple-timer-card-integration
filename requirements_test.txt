@@ -1,4 +1,7 @@
 pytest-homeassistant-custom-component
+# habluetooth 10 dropped recover_adapter, which the test plugin still patches.
+# Remove once pytest-homeassistant-custom-component catches up.
+habluetooth<10
 # Requirements of the conversation and tts components the integration depends on.
 hassil
 home-assistant-intents
