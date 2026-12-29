@@ -44,7 +44,7 @@ python3 tools/companion_translations.py   # after changing any string
 
 - **Strings:** never edit `strings.json` or `translations/*.json` by hand.
   Change `tools/companion_translations.py` and regenerate. Every language must
-  have every key, and the languages match the card's ten.
+  have every key, and the languages match the card's.
 - **Minimum Home Assistant version:** 2025.6, set in `hacs.json`. CI runs the
   tests on the current version and on 2025.6. Don't use newer Home Assistant
   APIs without a fallback, and keep the two in step if the minimum changes.
