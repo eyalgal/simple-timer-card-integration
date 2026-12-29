@@ -1,0 +1,241 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Simple Timer Card",
+        "description": "將計時器儲存在 Home Assistant 中，即使沒有開啟任何儀表板，計時器也會繼續執行，並可在結束時執行動作。",
+        "data": {
+          "capture_voice_commands": "將延遲語音指令顯示為計時器",
+          "late_action_minutes": "補執行動作的最長延遲（分鐘）"
+        },
+        "data_description": {
+          "capture_voice_commands": "「10 分鐘後關燈」之類的指令會顯示在卡片上，可以暫停或取消。",
+          "late_action_minutes": "如果計時器在 Home Assistant 停止期間結束，只要延遲不超過此時間，啟動時仍會執行其動作。設為 0 則不補執行。"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Simple Timer Card 已設定。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "計時器選項",
+        "data": {
+          "capture_voice_commands": "將延遲語音指令顯示為計時器",
+          "late_action_minutes": "補執行動作的最長延遲（分鐘）"
+        },
+        "data_description": {
+          "capture_voice_commands": "「10 分鐘後關燈」之類的指令會顯示在卡片上，可以暫停或取消。",
+          "late_action_minutes": "如果計時器在 Home Assistant 停止期間結束，只要延遲不超過此時間，啟動時仍會執行其動作。設為 0 則不補執行。"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "timers": {
+        "name": "計時器"
+      }
+    }
+  },
+  "exceptions": {
+    "timer_not_found": {
+      "message": "沒有 ID 為 {timer_id} 的計時器。"
+    },
+    "invalid_duration": {
+      "message": "時間長度必須大於零。"
+    },
+    "command_not_understood": {
+      "message": "Home Assistant 無法理解「{command}」。"
+    },
+    "command_and_actions": {
+      "message": "請使用指令或動作，不能同時使用。"
+    },
+    "no_tts": {
+      "message": "沒有可用的文字轉語音引擎，無法在 {entity_id} 上播報。"
+    },
+    "actions_not_allowed": {
+      "message": "只有管理員才能安排執行動作以外的腳本步驟。"
+    },
+    "too_many_timers": {
+      "message": "最多可同時執行 {max} 個計時器。"
+    },
+    "metadata_too_large": {
+      "message": "計時器的額外資料過大。"
+    },
+    "duration_too_long": {
+      "message": "計時器最長可執行 {days} 天。"
+    },
+    "invalid_action": {
+      "message": "{action} 無法依目前設定執行：{error}"
+    }
+  },
+  "selector": {
+    "status": {
+      "options": {
+        "active": "執行中",
+        "paused": "已暫停",
+        "finished": "已結束",
+        "cancelled": "已取消"
+      }
+    }
+  },
+  "services": {
+    "create_timer": {
+      "name": "建立計時器",
+      "description": "啟動一個計時器，結束時可執行指令或動作。",
+      "fields": {
+        "duration": {
+          "name": "時間長度",
+          "description": "計時器執行的時間。"
+        },
+        "name": {
+          "name": "名稱",
+          "description": "顯示在卡片上的名稱。"
+        },
+        "command": {
+          "name": "指令",
+          "description": "計時結束時要對 Home Assistant 說的話，例如「關閉空氣清淨機」。"
+        },
+        "actions": {
+          "name": "動作",
+          "description": "計時結束時要執行的動作。"
+        },
+        "language": {
+          "name": "語言",
+          "description": "指令的語言。預設為 Home Assistant 的語言。"
+        },
+        "icon": {
+          "name": "圖示",
+          "description": "顯示在卡片上的圖示。"
+        },
+        "color": {
+          "name": "顏色",
+          "description": "顯示在卡片上的顏色。"
+        },
+        "metadata": {
+          "name": "中繼資料",
+          "description": "隨計時器儲存的額外資料，例如卡片選項。"
+        }
+      }
+    },
+    "pause_timer": {
+      "name": "暫停計時器",
+      "description": "暫停執行中的計時器。",
+      "fields": {
+        "timer_id": {
+          "name": "計時器 ID",
+          "description": "計時器的 ID。"
+        }
+      }
+    },
+    "unpause_timer": {
+      "name": "繼續計時器",
+      "description": "繼續已暫停的計時器。",
+      "fields": {
+        "timer_id": {
+          "name": "計時器 ID",
+          "description": "計時器的 ID。"
+        }
+      }
+    },
+    "cancel_timer": {
+      "name": "取消計時器",
+      "description": "停止計時器，不執行其動作。",
+      "fields": {
+        "timer_id": {
+          "name": "計時器 ID",
+          "description": "計時器的 ID。"
+        }
+      }
+    },
+    "finish_timer": {
+      "name": "結束計時器",
+      "description": "立即結束計時器並執行其動作。",
+      "fields": {
+        "timer_id": {
+          "name": "計時器 ID",
+          "description": "計時器的 ID。"
+        }
+      }
+    },
+    "remove_timer": {
+      "name": "移除計時器",
+      "description": "從清單中移除計時器。",
+      "fields": {
+        "timer_id": {
+          "name": "計時器 ID",
+          "description": "計時器的 ID。"
+        }
+      }
+    },
+    "add_time": {
+      "name": "增加時間",
+      "description": "為計時器增加時間。",
+      "fields": {
+        "timer_id": {
+          "name": "計時器 ID",
+          "description": "計時器的 ID。"
+        },
+        "duration": {
+          "name": "時間長度",
+          "description": "要增加或減少的時間。"
+        }
+      }
+    },
+    "subtract_time": {
+      "name": "減少時間",
+      "description": "減少計時器的時間。減少的時間超過剩餘時間時，計時器會結束。",
+      "fields": {
+        "timer_id": {
+          "name": "計時器 ID",
+          "description": "計時器的 ID。"
+        },
+        "duration": {
+          "name": "時間長度",
+          "description": "要增加或減少的時間。"
+        }
+      }
+    },
+    "restart_timer": {
+      "name": "重新啟動計時器",
+      "description": "重新執行計時器，並保留其名稱和動作。",
+      "fields": {
+        "timer_id": {
+          "name": "計時器 ID",
+          "description": "計時器的 ID。"
+        },
+        "duration": {
+          "name": "時間長度",
+          "description": "新的時間長度。預設為原本的時間長度。"
+        }
+      }
+    },
+    "get_timers": {
+      "name": "取得計時器",
+      "description": "回傳清單中的計時器。",
+      "fields": {
+        "status": {
+          "name": "狀態",
+          "description": "僅回傳處於這些狀態的計時器。"
+        }
+      }
+    },
+    "announce": {
+      "name": "播報",
+      "description": "使用偏好的 Assist 助理語音在喇叭上播報訊息。",
+      "fields": {
+        "entity_id": {
+          "name": "喇叭",
+          "description": "用於播報的喇叭：媒體播放器或語音衛星。"
+        },
+        "message": {
+          "name": "訊息",
+          "description": "要播報的內容。"
+        }
+      }
+    }
+  }
+}

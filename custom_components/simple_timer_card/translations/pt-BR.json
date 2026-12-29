@@ -1,0 +1,241 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Simple Timer Card",
+        "description": "Mantém os temporizadores no Home Assistant, para que continuem contando e possam executar uma ação quando terminarem, mesmo sem nenhum painel aberto.",
+        "data": {
+          "capture_voice_commands": "Mostrar comandos de voz com atraso como temporizadores",
+          "late_action_minutes": "Executar ações atrasadas em até (minutos)"
+        },
+        "data_description": {
+          "capture_voice_commands": "Comandos como \"apague as luzes em 10 minutos\" aparecem no cartão e podem ser pausados ou cancelados.",
+          "late_action_minutes": "Se um temporizador terminou enquanto o Home Assistant estava parado, a ação ainda é executada na inicialização, desde que o atraso não passe deste valor. 0 ignora as ações atrasadas."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "O Simple Timer Card já está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opções dos temporizadores",
+        "data": {
+          "capture_voice_commands": "Mostrar comandos de voz com atraso como temporizadores",
+          "late_action_minutes": "Executar ações atrasadas em até (minutos)"
+        },
+        "data_description": {
+          "capture_voice_commands": "Comandos como \"apague as luzes em 10 minutos\" aparecem no cartão e podem ser pausados ou cancelados.",
+          "late_action_minutes": "Se um temporizador terminou enquanto o Home Assistant estava parado, a ação ainda é executada na inicialização, desde que o atraso não passe deste valor. 0 ignora as ações atrasadas."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "timers": {
+        "name": "Temporizadores"
+      }
+    }
+  },
+  "exceptions": {
+    "timer_not_found": {
+      "message": "Nenhum temporizador com o ID {timer_id}."
+    },
+    "invalid_duration": {
+      "message": "A duração deve ser maior que zero."
+    },
+    "command_not_understood": {
+      "message": "O Home Assistant não entendeu \"{command}\"."
+    },
+    "command_and_actions": {
+      "message": "Use um comando ou ações, não os dois."
+    },
+    "no_tts": {
+      "message": "Nenhum mecanismo de texto para fala está disponível para anunciar em {entity_id}."
+    },
+    "actions_not_allowed": {
+      "message": "Somente administradores podem agendar etapas de script que não sejam chamadas de ações."
+    },
+    "too_many_timers": {
+      "message": "Você pode ter no máximo {max} temporizadores em andamento."
+    },
+    "metadata_too_large": {
+      "message": "Os dados extras do temporizador são grandes demais."
+    },
+    "duration_too_long": {
+      "message": "Um temporizador pode durar no máximo {days} dias."
+    },
+    "invalid_action": {
+      "message": "Não é possível executar {action} com esta configuração: {error}"
+    }
+  },
+  "selector": {
+    "status": {
+      "options": {
+        "active": "Em andamento",
+        "paused": "Pausado",
+        "finished": "Concluído",
+        "cancelled": "Cancelado"
+      }
+    }
+  },
+  "services": {
+    "create_timer": {
+      "name": "Criar temporizador",
+      "description": "Inicia um temporizador que pode executar um comando ou ações quando terminar.",
+      "fields": {
+        "duration": {
+          "name": "Duração",
+          "description": "Quanto tempo o temporizador dura."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Nome mostrado no cartão."
+        },
+        "command": {
+          "name": "Comando",
+          "description": "O que dizer ao Home Assistant quando o temporizador terminar, por exemplo \"desligue o purificador de ar\"."
+        },
+        "actions": {
+          "name": "Ações",
+          "description": "Ações a executar quando o temporizador terminar."
+        },
+        "language": {
+          "name": "Idioma",
+          "description": "Idioma do comando. O padrão é o idioma do Home Assistant."
+        },
+        "icon": {
+          "name": "Ícone",
+          "description": "Ícone mostrado no cartão."
+        },
+        "color": {
+          "name": "Cor",
+          "description": "Cor mostrada no cartão."
+        },
+        "metadata": {
+          "name": "Metadados",
+          "description": "Dados extras salvos com o temporizador, como opções do cartão."
+        }
+      }
+    },
+    "pause_timer": {
+      "name": "Pausar temporizador",
+      "description": "Pausa um temporizador em andamento.",
+      "fields": {
+        "timer_id": {
+          "name": "ID do temporizador",
+          "description": "O ID do temporizador."
+        }
+      }
+    },
+    "unpause_timer": {
+      "name": "Retomar temporizador",
+      "description": "Retoma um temporizador pausado.",
+      "fields": {
+        "timer_id": {
+          "name": "ID do temporizador",
+          "description": "O ID do temporizador."
+        }
+      }
+    },
+    "cancel_timer": {
+      "name": "Cancelar temporizador",
+      "description": "Para um temporizador sem executar a ação.",
+      "fields": {
+        "timer_id": {
+          "name": "ID do temporizador",
+          "description": "O ID do temporizador."
+        }
+      }
+    },
+    "finish_timer": {
+      "name": "Finalizar temporizador",
+      "description": "Finaliza um temporizador agora e executa a ação.",
+      "fields": {
+        "timer_id": {
+          "name": "ID do temporizador",
+          "description": "O ID do temporizador."
+        }
+      }
+    },
+    "remove_timer": {
+      "name": "Remover temporizador",
+      "description": "Remove um temporizador da lista.",
+      "fields": {
+        "timer_id": {
+          "name": "ID do temporizador",
+          "description": "O ID do temporizador."
+        }
+      }
+    },
+    "add_time": {
+      "name": "Adicionar tempo",
+      "description": "Adiciona tempo a um temporizador.",
+      "fields": {
+        "timer_id": {
+          "name": "ID do temporizador",
+          "description": "O ID do temporizador."
+        },
+        "duration": {
+          "name": "Duração",
+          "description": "Quanto tempo adicionar ou subtrair."
+        }
+      }
+    },
+    "subtract_time": {
+      "name": "Subtrair tempo",
+      "description": "Remove tempo de um temporizador. Remover mais do que o tempo restante o finaliza.",
+      "fields": {
+        "timer_id": {
+          "name": "ID do temporizador",
+          "description": "O ID do temporizador."
+        },
+        "duration": {
+          "name": "Duração",
+          "description": "Quanto tempo adicionar ou subtrair."
+        }
+      }
+    },
+    "restart_timer": {
+      "name": "Reiniciar temporizador",
+      "description": "Inicia um temporizador novamente, mantendo o nome e a ação.",
+      "fields": {
+        "timer_id": {
+          "name": "ID do temporizador",
+          "description": "O ID do temporizador."
+        },
+        "duration": {
+          "name": "Duração",
+          "description": "Nova duração. O padrão é a duração original."
+        }
+      }
+    },
+    "get_timers": {
+      "name": "Obter temporizadores",
+      "description": "Retorna os temporizadores da lista.",
+      "fields": {
+        "status": {
+          "name": "Status",
+          "description": "Retornar apenas os temporizadores com estes status."
+        }
+      }
+    },
+    "announce": {
+      "name": "Anunciar",
+      "description": "Fala uma mensagem em um alto-falante, com a voz do assistente Assist preferido.",
+      "fields": {
+        "entity_id": {
+          "name": "Alto-falante",
+          "description": "O alto-falante em que anunciar: um reprodutor de mídia ou um satélite de voz."
+        },
+        "message": {
+          "name": "Mensagem",
+          "description": "O que dizer."
+        }
+      }
+    }
+  }
+}
